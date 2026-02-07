@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeaseCargo - Platform Demo</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --lc-primary: #1e3a8a;
+            --lc-secondary: #0ea5e9;
+            --lc-accent: #f97316;
+            --lc-success: #10b981;
+            --lc-dark: #1e293b;
+            --lc-light: #f8fafc;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--lc-primary) 0%, var(--lc-secondary) 100%);
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+        
+        .demo-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Logo Styles */
+        .lc-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: white;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+        }
+        
+        .lc-logo-icon {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: var(--lc-primary);
+            font-size: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .lc-logo-icon::before {
+            content: '';
+            position: absolute;
+            width: 32px;
+            height: 24px;
+            border: 3px solid var(--lc-primary);
+            border-radius: 4px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .lc-logo-icon::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 8px;
+            background: var(--lc-accent);
+            border-radius: 2px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 2px 4px rgba(249, 115, 22, 0.3);
+        }
+        
+        /* Larger logo styling for login screen */
+        .login-card .lc-logo-icon::before {
+            width: 44px;
+            height: 32px;
+            border-width: 4px;
+        }
+        
+        .login-card .lc-logo-icon::after {
+            width: 22px;
+            height: 10px;
+        }
+        
+        .lc-logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+        
+        .lc-logo-main {
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+        
+        .lc-logo-tagline {
+            font-size: 0.75rem;
+            font-weight: 400;
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Login Screen */
+        .login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 3rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+        }
+        
+        .login-card h2 {
+            color: var(--lc-primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .role-card {
+            border: 3px solid #e2e8f0;
+            border-radius: 1rem;
+            padding: 2rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        
+        .role-card:hover {
+            border-color: var(--lc-secondary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(14, 165, 233, 0.2);
+        }
+        
+        .role-card.active {
+            border-color: var(--lc-primary);
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.05), rgba(14, 165, 233, 0.05));
+        }
+        
+        .role-card i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--lc-secondary);
+        }
+        
+        .role-card.active i {
+            color: var(--lc-primary);
+        }
+        
+        .role-card h4 {
+            margin: 0;
+            color: var(--lc-dark);
+        }
+        
+        .role-card p {
+            margin: 0.5rem 0 0 0;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+        
+        /* Navigation Tabs */
+        .nav-tabs {
+            border: none;
+            margin-bottom: 2rem;
+        }
+        
+        .nav-tabs .nav-link {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: rgba(255,255,255,0.7);
+            margin-right: 0.5rem;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+        }
+        
+        .nav-tabs .nav-link:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background: white;
+            color: var(--lc-primary);
+        }
+        
+        /* Cards */
+        .card {
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+            background: white;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, var(--lc-primary), var(--lc-secondary));
+            color: white;
+            border-radius: 1rem 1rem 0 0 !important;
+            padding: 1.5rem;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lc-primary), var(--lc-secondary));
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 58, 138, 0.4);
+        }
+        
+        .btn-accent {
+            background: linear-gradient(135deg, var(--lc-accent), #fb923c);
+            border: none;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+            color: white;
+        }
+        
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(249, 115, 22, 0.4);
+            color: white;
+        }
+        
+        /* Form Elements */
+        .form-label {
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-select, .form-control {
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+        }
+        
+        .form-select:focus, .form-control:focus {
+            border-color: var(--lc-secondary);
+            box-shadow: 0 0 0 0.2rem rgba(14, 165, 233, 0.25);
+        }
+        
+        /* Badges */
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            border-radius: 0.5rem;
+        }
+        
+        /* Quote Cards */
+        .best-quote {
+            border-left: 5px solid var(--lc-success);
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+        }
+        
+        /* Cost Breakdown */
+        .cost-row {
+            padding: 0.75rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cost-row:last-child {
+            border-bottom: none;
+        }
+        
+        .cost-row.total {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .cost-row.repositioning {
+            background: rgba(249, 115, 22, 0.05);
+            border-left: 3px solid var(--lc-accent);
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--lc-secondary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Hero Section */
+        .hero-section {
+            background: white;
+            border-radius: 1rem;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .hero-section h1 {
+            background: linear-gradient(135deg, var(--lc-primary), var(--lc-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+        
+        .supplier-logo {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            margin: 0.25rem;
+            font-weight: 600;
+            color: var(--lc-dark);
+        }
+        
+        /* User Badge */
+        .user-badge {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+        }
+        
+        .user-badge i {
+            color: var(--lc-primary);
+        }
+        
+        .user-badge .btn-sm {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        
+        /* Table Styles */
+        .comparison-table {
+            background: white;
+        }
+        
+        .comparison-table td, .comparison-table th {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+        
+        .comparison-table tbody tr:hover {
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        /* Admin Styles */
+        .admin-section {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.05), rgba(14, 165, 233, 0.05));
+            border-left: 4px solid var(--lc-primary);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .rule-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .rule-card:hover {
+            border-color: var(--lc-secondary);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.1);
+        }
+        
+        .file-upload-area {
+            border: 3px dashed #cbd5e1;
+            border-radius: 1rem;
+            padding: 3rem;
+            text-align: center;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--lc-secondary);
+            background: rgba(14, 165, 233, 0.05);
+        }
+        
+        .file-upload-area.dragover {
+            border-color: var(--lc-success);
+            background: rgba(16, 185, 129, 0.05);
+        }
+        
+        .stats-card {
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-card h3 {
+            margin: 0;
+            color: var(--lc-primary);
+        }
+        
+        .stats-card p {
+            margin: 0.5rem 0 0 0;
+            color: #64748b;
+        }
+        
+        .edit-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #f8fafc;
+            border-radius: 0.5rem;
+            margin: 0.25rem;
+        }
+        
+        .edit-control input {
+            width: 80px;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <!-- Logo -->
+        <div class="text-center mb-4">
+            <a href="#" class="lc-logo" onclick="location.reload()">
+                <div class="lc-logo-icon"></div>
+                <div class="lc-logo-text">
+                    <div class="lc-logo-main">LeaseCargo</div>
+                    <div class="lc-logo-tagline">RE-IMAGINE AIR CARGO CONTAINER LEASE</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- User Badge -->
+        <div id="userBadge" class="user-badge" style="display: none;">
+            <i class="fas fa-user-circle fa-2x"></i>
+            <div>
+                <div class="fw-bold" id="userRoleName">User</div>
+                <small class="text-muted" id="userEmail"></small>
+            </div>
+            <button class="btn btn-sm btn-outline-danger" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="login-screen">
+            <div class="login-card">
+                <div class="text-center mb-4">
+                    <div class="lc-logo-icon mx-auto mb-3" style="width: 70px; height: 70px;"></div>
+                    <h2>Welcome to LeaseCargo</h2>
+                    <p class="text-muted">Select your role to continue</p>
+                </div>
+
+                <form id="loginForm">
+                    <div class="role-selector">
+                        <div class="role-card" onclick="selectRole('user')" id="roleUser">
+                            <i class="fas fa-user"></i>
+                            <h4>User</h4>
+                            <p>Get quotes & compare prices</p>
+                        </div>
+                        <div class="role-card" onclick="selectRole('admin')" id="roleAdmin">
+                            <i class="fas fa-user-shield"></i>
+                            <h4>Admin</h4>
+                            <p>Manage pricing & rules</p>
+                        </div>
+                    </div>
+
+                    <input type="hidden" id="selectedRole" value="">
+
+                    <div id="loginFields" style="display: none;">
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="loginEmail" placeholder="your.email@company.com">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" placeholder="••••••••">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </button>
+
+                        <div class="text-center">
+                            <small class="text-muted">
+                                Demo credentials:<br>
+                                <strong id="demoCredentials"></strong>
+                            </small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Application -->
+        <div id="mainApp" style="display: none;">
+            <!-- Navigation Tabs -->
+            <ul class="nav nav-tabs" id="mainTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="quotes-tab" data-bs-toggle="tab" data-bs-target="#quotes" type="button" role="tab">
+                        <i class="fas fa-search-dollar"></i> Get Quotes
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="adminTab1" style="display: none;">
+                    <button class="nav-link" id="business-rules-tab" data-bs-toggle="tab" data-bs-target="#business-rules" type="button" role="tab">
+                        <i class="fas fa-sliders-h"></i> Business Rules
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="adminTab2" style="display: none;">
+                    <button class="nav-link" id="repositioning-tab" data-bs-toggle="tab" data-bs-target="#repositioning" type="button" role="tab">
+                        <i class="fas fa-exchange-alt"></i> Repositioning Costs
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="adminTab3" style="display: none;">
+                    <button class="nav-link" id="pricing-upload-tab" data-bs-toggle="tab" data-bs-target="#pricing-upload" type="button" role="tab">
+                        <i class="fas fa-upload"></i> Upload Pricing
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation" id="adminTab4" style="display: none;">
+                    <button class="nav-link" id="dashboard-tab" data-bs-toggle="tab" data-bs-target="#dashboard" type="button" role="tab">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="mainTabContent">
+                <!-- Quotes Tab -->
+                <div class="tab-pane fade show active" id="quotes" role="tabpanel">
+                    <!-- Hero Section -->
+                    <div class="hero-section">
+                        <h1 class="display-3 mb-3">
+                            <i class="fas fa-box-open"></i> Compare & Save
+                        </h1>
+                        <p class="lead text-muted mb-4">
+                            Get instant quotes from multiple pharma container suppliers
+                        </p>
+                        <div class="mb-3">
+                            <span class="supplier-logo"><i class="fas fa-building"></i> CSafe</span>
+                            <span class="supplier-logo"><i class="fas fa-building"></i> Envirotainer</span>
+                            <span class="supplier-logo"><i class="fas fa-building"></i> Dokasch</span>
+                        </div>
+                        <p class="text-muted">
+                            <i class="fas fa-check-circle" style="color: var(--lc-success)"></i> Real-time pricing
+                            <i class="fas fa-check-circle ms-3" style="color: var(--lc-success)"></i> Complete cost breakdown
+                            <i class="fas fa-check-circle ms-3" style="color: var(--lc-success)"></i> Optimal recommendations
+                        </p>
+                    </div>
+
+                    <!-- Quote Request Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-search"></i> Request Your Quote
+                        </div>
+                        <div class="card-body p-4">
+                            <form id="quoteForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label for="origin" class="form-label">
+                                            <i class="fas fa-plane-departure"></i> Origin Airport
+                                        </label>
+                                        <select class="form-select" id="origin" required>
+                                            <option value="">Select origin...</option>
+                                            <optgroup label="Europe (EMEA)">
+                                                <option value="AMS">AMS - Amsterdam, Netherlands</option>
+                                                <option value="FRA">FRA - Frankfurt, Germany</option>
+                                                <option value="CDG">CDG - Paris, France</option>
+                                                <option value="LHR">LHR - London, United Kingdom</option>
+                                                <option value="BRU">BRU - Brussels, Belgium</option>
+                                                <option value="ZRH">ZRH - Zurich, Switzerland</option>
+                                            </optgroup>
+                                            <optgroup label="Americas">
+                                                <option value="JFK">JFK - New York, USA</option>
+                                                <option value="ORD">ORD - Chicago, USA</option>
+                                                <option value="LAX">LAX - Los Angeles, USA</option>
+                                                <option value="MIA">MIA - Miami, USA</option>
+                                                <option value="YYZ">YYZ - Toronto, Canada</option>
+                                            </optgroup>
+                                            <optgroup label="Asia Pacific (APAC)">
+                                                <option value="SIN">SIN - Singapore</option>
+                                                <option value="HKG">HKG - Hong Kong</option>
+                                                <option value="ICN">ICN - Seoul, South Korea</option>
+                                                <option value="NRT">NRT - Tokyo, Japan</option>
+                                                <option value="SYD">SYD - Sydney, Australia</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="destination" class="form-label">
+                                            <i class="fas fa-plane-arrival"></i> Destination Airport
+                                        </label>
+                                        <select class="form-select" id="destination" required>
+                                            <option value="">Select destination...</option>
+                                            <optgroup label="Europe (EMEA)">
+                                                <option value="AMS">AMS - Amsterdam, Netherlands</option>
+                                                <option value="FRA">FRA - Frankfurt, Germany</option>
+                                                <option value="CDG">CDG - Paris, France</option>
+                                                <option value="LHR">LHR - London, United Kingdom</option>
+                                                <option value="BRU">BRU - Brussels, Belgium</option>
+                                                <option value="ZRH">ZRH - Zurich, Switzerland</option>
+                                            </optgroup>
+                                            <optgroup label="Americas">
+                                                <option value="JFK">JFK - New York, USA</option>
+                                                <option value="ORD">ORD - Chicago, USA</option>
+                                                <option value="LAX">LAX - Los Angeles, USA</option>
+                                                <option value="MIA">MIA - Miami, USA</option>
+                                                <option value="YYZ">YYZ - Toronto, Canada</option>
+                                            </optgroup>
+                                            <optgroup label="Asia Pacific (APAC)">
+                                                <option value="SIN">SIN - Singapore</option>
+                                                <option value="HKG">HKG - Hong Kong</option>
+                                                <option value="ICN">ICN - Seoul, South Korea</option>
+                                                <option value="NRT">NRT - Tokyo, Japan</option>
+                                                <option value="SYD">SYD - Sydney, Australia</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row g-4 mt-2">
+                                    <div class="col-md-6">
+                                        <label for="container_type" class="form-label">
+                                            <i class="fas fa-box"></i> Container Type
+                                        </label>
+                                        <select class="form-select" id="container_type" required>
+                                            <option value="">Select container type...</option>
+                                            <optgroup label="All Suppliers - Standard">
+                                                <option value="RKNe">RKN e - Standard Thermal Container</option>
+                                                <option value="RAPe">RAP e - Standard Active Container</option>
+                                            </optgroup>
+                                            <optgroup label="Envirotainer - Advanced">
+                                                <option value="RKNt1">RKN t1 - Envirotainer Thermal</option>
+                                                <option value="RAPt2">RAP t2 - Envirotainer Active Premium</option>
+                                                <option value="RKN_Releye">RKN Releye - Advanced Thermal</option>
+                                                <option value="RLP_Releye">RLP Releye - Pallet Container</option>
+                                                <option value="RAP_Releye">RAP Releye - Advanced Active</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <label for="lease_duration" class="form-label">
+                                            <i class="fas fa-calendar-alt"></i> Lease Duration (Days)
+                                        </label>
+                                        <input type="number" class="form-control" id="lease_duration" 
+                                               min="1" max="365" value="14" required>
+                                    </div>
+                                </div>
+
+                                <div class="row g-4 mt-2">
+                                    <div class="col-md-12">
+                                        <label for="pharma_shipper" class="form-label">
+                                            <i class="fas fa-building"></i> Pharma Shipper (Optional)
+                                        </label>
+                                        <input type="text" class="form-control" id="pharma_shipper" 
+                                               placeholder="e.g., PharmaCorp International">
+                                    </div>
+                                </div>
+
+                                <div class="mt-4 text-center">
+                                    <button type="submit" class="btn btn-accent btn-lg">
+                                        <i class="fas fa-calculator"></i> Get Best Quote Now
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Loading Indicator -->
+                    <div id="loadingIndicator" style="display: none;">
+                        <div class="card text-center">
+                            <div class="card-body py-5">
+                                <div class="loading-spinner mx-auto mb-3"></div>
+                                <h5>Comparing prices from all suppliers...</h5>
+                                <p class="text-muted">Calculating optimal rates with repositioning costs</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div id="resultsSection" style="display: none;">
+                        <!-- Best Quote -->
+                        <div class="card best-quote">
+                            <div class="card-header" style="background: linear-gradient(135deg, var(--lc-success), #059669);">
+                                <i class="fas fa-trophy"></i> Best Available Quote - Recommended
+                            </div>
+                            <div class="card-body" id="bestQuoteCard"></div>
+                        </div>
+
+                        <!-- All Quotes Comparison -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-chart-bar"></i> All Available Quotes - Compare & Choose
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table comparison-table mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th><i class="fas fa-medal"></i> Rank</th>
+                                                <th><i class="fas fa-building"></i> Supplier</th>
+                                                <th><i class="fas fa-route"></i> Lease Type</th>
+                                                <th><i class="fas fa-calendar"></i> Duration</th>
+                                                <th><i class="fas fa-tags"></i> Base Cost</th>
+                                                <th><i class="fas fa-balance-scale"></i> Balancing</th>
+                                                <th><i class="fas fa-exchange-alt"></i> Reposition</th>
+                                                <th><i class="fas fa-truck"></i> Logistics</th>
+                                                <th><i class="fas fa-money-bill-wave"></i> Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="quotesTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detailed Cost Breakdown -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-receipt"></i> Detailed Cost Breakdown (Best Quote)
+                            </div>
+                            <div class="card-body" id="costBreakdown"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Business Rules Tab (Admin Only) -->
+                <div class="tab-pane fade" id="business-rules" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-sliders-h"></i> Business Rules Configuration
+                        </div>
+                        <div class="card-body">
+                            <div class="admin-section">
+                                <h5><i class="fas fa-info-circle"></i> About Business Rules</h5>
+                                <p class="mb-0">Configure global markup percentages and additional buffer days that will be applied to all supplier quotes. These rules help you maintain consistent pricing margins and account for operational buffers.</p>
+                            </div>
+
+                            <!-- Markup Percentage -->
+                            <div class="rule-card">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h5 class="mb-1"><i class="fas fa-percent"></i> Markup Percentage</h5>
+                                        <p class="text-muted mb-0">Apply a percentage markup to all lease package prices</p>
+                                    </div>
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                                <div class="edit-control">
+                                    <label>Current Markup:</label>
+                                    <input type="number" id="markupPercent" value="10" min="0" max="100" step="0.5">
+                                    <span>%</span>
+                                </div>
+                                <button class="btn btn-sm btn-primary mt-2" onclick="saveMarkup()">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+
+                            <!-- Additional Days -->
+                            <div class="rule-card">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <div>
+                                        <h5 class="mb-1"><i class="fas fa-calendar-plus"></i> Additional Days Buffer</h5>
+                                        <p class="text-muted mb-0">Add extra days to lease duration for safety buffer</p>
+                                    </div>
+                                    <span class="badge bg-success">Active</span>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="edit-control">
+                                            <label><strong>Network Leases:</strong></label>
+                                            <input type="number" id="networkDays" value="2" min="0" max="30">
+                                            <span>days</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="edit-control">
+                                            <label><strong>RoundTrip Leases:</strong></label>
+                                            <input type="number" id="roundtripDays" value="2" min="0" max="30">
+                                            <span>days</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-primary mt-2" onclick="saveDays()">
+                                    <i class="fas fa-save"></i> Save Changes
+                                </button>
+                            </div>
+
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb"></i> How It Works</h6>
+                                <ul class="mb-0">
+                                    <li><strong>Markup:</strong> Applied to final cost after all fees</li>
+                                    <li><strong>Additional Days:</strong> Added to requested duration before pricing lookup</li>
+                                    <li><strong>Example:</strong> User requests 14 days + 2 buffer days = 16 days used for pricing calculation</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Repositioning Costs Tab (Admin Only) -->
+                <div class="tab-pane fade" id="repositioning" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-exchange-alt"></i> Repositioning Costs Management
+                        </div>
+                        <div class="card-body">
+                            <div class="admin-section">
+                                <h5><i class="fas fa-info-circle"></i> About Repositioning Costs</h5>
+                                <p class="mb-0">Repositioning costs apply to <strong>RoundTrip/Return leases</strong> when containers must be returned from a destination region back to the origin region. These costs cover the empty container return logistics.</p>
+                            </div>
+
+                            <!-- Manual Entry -->
+                            <h5 class="mt-4 mb-3">Manual Entry</h5>
+                            <div class="rule-card">
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <label class="form-label">Container Type</label>
+                                        <select class="form-select" id="repoContainer">
+                                            <option value="RKN">RKN (All variants)</option>
+                                            <option value="RAP">RAP (All variants)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Destination Region</label>
+                                        <select class="form-select" id="repoRegion">
+                                            <option value="Americas">Americas</option>
+                                            <option value="APAC">APAC</option>
+                                            <option value="EMEA">EMEA</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Cost (EUR)</label>
+                                        <input type="number" class="form-control" id="repoCost" min="0" step="50" placeholder="e.g., 500">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">&nbsp;</label>
+                                        <button class="btn btn-primary w-100" onclick="addRepositioningCost()">
+                                            <i class="fas fa-plus"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Current Repositioning Costs -->
+                            <h5 class="mt-4 mb-3">Current Repositioning Costs</h5>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Container Type</th>
+                                            <th>Destination Region</th>
+                                            <th>Cost</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="repoTable">
+                                        <tr>
+                                            <td><strong>RKN</strong></td>
+                                            <td>Americas</td>
+                                            <td><span class="badge" style="background: var(--lc-accent)">€500</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="editRepo(0)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRepo(0)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>RAP</strong></td>
+                                            <td>Americas</td>
+                                            <td><span class="badge" style="background: var(--lc-accent)">€1,000</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="editRepo(1)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRepo(1)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>RKN</strong></td>
+                                            <td>APAC</td>
+                                            <td><span class="badge" style="background: var(--lc-accent)">€1,000</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="editRepo(2)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRepo(2)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>RAP</strong></td>
+                                            <td>APAC</td>
+                                            <td><span class="badge" style="background: var(--lc-accent)">€2,000</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="editRepo(3)">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteRepo(3)">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- CSV Upload -->
+                            <h5 class="mt-4 mb-3">Bulk Upload (CSV)</h5>
+                            <div class="file-upload-area" id="repoUploadArea" onclick="document.getElementById('repoFileInput').click()">
+                                <input type="file" id="repoFileInput" accept=".csv" style="display: none;" onchange="handleRepoUpload(event)">
+                                <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: var(--lc-secondary)"></i>
+                                <h5>Upload Repositioning Costs CSV</h5>
+                                <p class="text-muted mb-2">Required columns: container_type, destination_region, cost</p>
+                                <p class="text-muted mb-0"><small>Example: RKN,Americas,500</small></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pricing Upload Tab (Admin Only) -->
+                <div class="tab-pane fade" id="pricing-upload" role="tabpanel">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-upload"></i> Upload Supplier Pricing Sheets
+                        </div>
+                        <div class="card-body">
+                            <div class="admin-section">
+                                <h5><i class="fas fa-info-circle"></i> Import Pricing Data</h5>
+                                <p class="mb-0">Upload pricing sheets from suppliers in CSV or Excel format. The system will automatically parse and integrate the pricing data into the platform.</p>
+                            </div>
+
+                            <div class="row mb-4 mt-4">
+                                <div class="col-md-4">
+                                    <label class="form-label"><strong>Select Supplier</strong></label>
+                                    <select class="form-select" id="uploadSupplier">
+                                        <option value="">Choose supplier...</option>
+                                        <option value="csafe">CSafe</option>
+                                        <option value="envirotainer">Envirotainer</option>
+                                        <option value="dokasch">Dokasch</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label"><strong>Pricing Type</strong></label>
+                                    <select class="form-select" id="uploadType">
+                                        <option value="base">Base Lease Pricing</option>
+                                        <option value="balancing">Network Balancing Fees</option>
+                                        <option value="pickup">Pickup/Delivery Fees</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label"><strong>Effective Date</strong></label>
+                                    <input type="date" class="form-control" id="uploadEffectiveDate">
+                                </div>
+                            </div>
+
+                            <div class="file-upload-area" id="pricingUploadArea" onclick="document.getElementById('pricingFileInput').click()">
+                                <input type="file" id="pricingFileInput" accept=".csv,.xlsx,.xls" style="display: none;" onchange="handlePricingUpload(event)">
+                                <i class="fas fa-file-excel fa-4x mb-3" style="color: var(--lc-success)"></i>
+                                <h5>Drag & Drop or Click to Upload</h5>
+                                <p class="text-muted mb-0">Supported formats: CSV, Excel (.xlsx, .xls)</p>
+                            </div>
+
+                            <div id="uploadResult" style="display: none;" class="mt-4">
+                                <div class="alert alert-success">
+                                    <h6><i class="fas fa-check-circle"></i> Upload Successful</h6>
+                                    <p class="mb-0" id="uploadResultText"></p>
+                                </div>
+                            </div>
+
+                            <!-- Format Guide -->
+                            <div class="mt-4">
+                                <h6>CSV Format Requirements:</h6>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="card-title">Base Pricing</h6>
+                                                <small class="text-muted">
+                                                    • container_type<br>
+                                                    • lease_type<br>
+                                                    • duration_days<br>
+                                                    • base_rate<br>
+                                                    • additional_day_rate<br>
+                                                    • valid_from<br>
+                                                    • valid_until
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="card-title">Balancing Fees</h6>
+                                                <small class="text-muted">
+                                                    • container_type<br>
+                                                    • destination<br>
+                                                    • fee_amount<br>
+                                                    • tier (optional)<br>
+                                                    • valid_from<br>
+                                                    • valid_until
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="card-title">Pickup/Delivery</h6>
+                                                <small class="text-muted">
+                                                    • container_type<br>
+                                                    • location (optional)<br>
+                                                    • pickup_fee<br>
+                                                    • delivery_fee<br>
+                                                    • valid_from<br>
+                                                    • valid_until
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tab (Admin Only) -->
+                <div class="tab-pane fade" id="dashboard" role="tabpanel">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <i class="fas fa-building" style="color: var(--lc-primary)"></i>
+                                <h3>3</h3>
+                                <p>Active Suppliers</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <i class="fas fa-tags" style="color: var(--lc-success)"></i>
+                                <h3>245</h3>
+                                <p>Pricing Entries</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <i class="fas fa-search-dollar" style="color: var(--lc-secondary)"></i>
+                                <h3>1,247</h3>
+                                <p>Total Quotes</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stats-card">
+                                <i class="fas fa-percent" style="color: var(--lc-accent)"></i>
+                                <h3 id="currentMarkupDisplay">10%</h3>
+                                <p>Current Markup</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-pie"></i> Top Routes (Last 30 Days)
+                                </div>
+                                <div class="card-body">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Route</th>
+                                                <th>Requests</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>AMS → JFK</td>
+                                                <td><span class="badge bg-primary">142</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>FRA → SIN</td>
+                                                <td><span class="badge bg-primary">98</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>LHR → HKG</td>
+                                                <td><span class="badge bg-primary">87</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>CDG → NRT</td>
+                                                <td><span class="badge bg-primary">76</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-trophy"></i> Most Competitive Suppliers
+                                </div>
+                                <div class="card-body">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Supplier</th>
+                                                <th>Best Quotes</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><strong>Dokasch</strong></td>
+                                                <td><span class="badge bg-success">524</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>CSafe</strong></td>
+                                                <td><span class="badge bg-success">412</span></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Envirotainer</strong></td>
+                                                <td><span class="badge bg-success">311</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentUserRole = null;
+        let currentUserEmail = null;
+        let selectedRole = null;
+
+        // Business Rules Storage
+        let businessRules = {
+            markupPercent: 10,
+            networkDays: 2,
+            roundtripDays: 2
+        };
+
+        // Repositioning Costs Storage
+        let repositioningCosts = [
+            { container: 'RKN', region: 'Americas', cost: 500 },
+            { container: 'RAP', region: 'Americas', cost: 1000 },
+            { container: 'RKN', region: 'APAC', cost: 1000 },
+            { container: 'RAP', region: 'APAC', cost: 2000 }
+        ];
+
+        // Mock pricing data
+        const mockPricingData = {
+            // RKNe - Available from ALL suppliers
+            'RKNe': {
+                'CSafe': {
+                    'NETWORK': { base: 2620, extraDay: 611, pickupFee: 150, deliveryFee: 150, balancingFee: 460 },
+                    'ROUNDTRIP': { base: 2450, extraDay: 611, pickupFee: 150, deliveryFee: 150 }
+                },
+                'Envirotainer': {
+                    'NETWORK': { base: 2533, extraDay: 611, pickupFee: 150, deliveryFee: 150, balancingFee: 420 },
+                    'ROUNDTRIP': { base: 2380, extraDay: 611, pickupFee: 150, deliveryFee: 150 }
+                },
+                'Dokasch': {
+                    'NETWORK': { base: 2480, extraDay: 580, pickupFee: 140, deliveryFee: 140, balancingFee: 400 },
+                    'ROUNDTRIP': { base: 2320, extraDay: 580, pickupFee: 140, deliveryFee: 140 }
+                }
+            },
+            // RAPe - Available from ALL suppliers
+            'RAPe': {
+                'CSafe': {
+                    'NETWORK': { base: 8732, extraDay: 1968, pickupFee: 300, deliveryFee: 300, balancingFee: 920 },
+                    'ROUNDTRIP': { base: 8155, extraDay: 1968, pickupFee: 300, deliveryFee: 300 }
+                },
+                'Envirotainer': {
+                    'NETWORK': { base: 8620, extraDay: 1950, pickupFee: 300, deliveryFee: 300, balancingFee: 880 },
+                    'ROUNDTRIP': { base: 7889, extraDay: 1950, pickupFee: 300, deliveryFee: 300 }
+                },
+                'Dokasch': {
+                    'NETWORK': { base: 8400, extraDay: 1850, pickupFee: 280, deliveryFee: 280, balancingFee: 850 },
+                    'ROUNDTRIP': { base: 7720, extraDay: 1850, pickupFee: 280, deliveryFee: 280 }
+                }
+            },
+            // RKNt1 - Envirotainer ONLY
+            'RKNt1': {
+                'Envirotainer': {
+                    'NETWORK': { base: 2735, extraDay: 611, pickupFee: 150, deliveryFee: 150, balancingFee: 440 },
+                    'ROUNDTRIP': { base: 2580, extraDay: 611, pickupFee: 150, deliveryFee: 150 }
+                }
+            },
+            // RAPt2 - Envirotainer ONLY
+            'RAPt2': {
+                'Envirotainer': {
+                    'NETWORK': { base: 8998, extraDay: 1968, pickupFee: 300, deliveryFee: 300, balancingFee: 900 },
+                    'ROUNDTRIP': { base: 8155, extraDay: 1968, pickupFee: 300, deliveryFee: 300 }
+                }
+            },
+            // RKN Releye - Envirotainer ONLY
+            'RKN_Releye': {
+                'Envirotainer': {
+                    'NETWORK': { base: 5803, extraDay: 1401, pickupFee: 200, deliveryFee: 200, balancingFee: 580 },
+                    'ROUNDTRIP': { base: 6613, extraDay: 1401, pickupFee: 200, deliveryFee: 200 }
+                }
+            },
+            // RLP Releye - Envirotainer ONLY
+            'RLP_Releye': {
+                'Envirotainer': {
+                    'NETWORK': { base: 5650, extraDay: 1350, pickupFee: 200, deliveryFee: 200, balancingFee: 560 },
+                    'ROUNDTRIP': { base: 6480, extraDay: 1350, pickupFee: 200, deliveryFee: 200 }
+                }
+            },
+            // RAP Releye - Envirotainer ONLY
+            'RAP_Releye': {
+                'Envirotainer': {
+                    'NETWORK': { base: 8998, extraDay: 1756, pickupFee: 300, deliveryFee: 300, balancingFee: 900 },
+                    'ROUNDTRIP': { base: 8155, extraDay: 1756, pickupFee: 300, deliveryFee: 300 }
+                }
+            }
+        };
+
+        // Login System
+        function selectRole(role) {
+            selectedRole = role;
+            document.getElementById('selectedRole').value = role;
+            
+            document.getElementById('roleUser').classList.remove('active');
+            document.getElementById('roleAdmin').classList.remove('active');
+            document.getElementById('role' + (role === 'user' ? 'User' : 'Admin')).classList.add('active');
+            
+            document.getElementById('loginFields').style.display = 'block';
+            
+            if (role === 'admin') {
+                document.getElementById('demoCredentials').textContent = 'admin@leasecargo.com / admin123';
+            } else {
+                document.getElementById('demoCredentials').textContent = 'user@company.com / demo123';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedRole) {
+                alert('Please select a role');
+                return;
+            }
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUserRole = selectedRole;
+                currentUserEmail = email;
+                
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('userBadge').style.display = 'flex';
+                
+                document.getElementById('userRoleName').textContent = selectedRole === 'admin' ? 'Administrator' : 'User';
+                document.getElementById('userEmail').textContent = email;
+                
+                // Show admin tabs if admin
+                if (selectedRole === 'admin') {
+                    document.getElementById('adminTab1').style.display = 'block';
+                    document.getElementById('adminTab2').style.display = 'block';
+                    document.getElementById('adminTab3').style.display = 'block';
+                    document.getElementById('adminTab4').style.display = 'block';
+                }
+                
+                // Pre-fill form
+                document.getElementById('origin').value = 'AMS';
+                document.getElementById('destination').value = 'JFK';
+                document.getElementById('container_type').value = 'RKNe';
+                document.getElementById('lease_duration').value = '14';
+            }
+        });
+
+        function logout() {
+            location.reload();
+        }
+
+        // Admin Functions - Business Rules
+        function saveMarkup() {
+            businessRules.markupPercent = parseFloat(document.getElementById('markupPercent').value);
+            document.getElementById('currentMarkupDisplay').textContent = businessRules.markupPercent + '%';
+            alert('Markup percentage saved: ' + businessRules.markupPercent + '%');
+        }
+
+        function saveDays() {
+            businessRules.networkDays = parseInt(document.getElementById('networkDays').value);
+            businessRules.roundtripDays = parseInt(document.getElementById('roundtripDays').value);
+            alert('Additional days saved:\nNetwork: ' + businessRules.networkDays + ' days\nRoundTrip: ' + businessRules.roundtripDays + ' days');
+        }
+
+        // Admin Functions - Repositioning Costs
+        function addRepositioningCost() {
+            const container = document.getElementById('repoContainer').value;
+            const region = document.getElementById('repoRegion').value;
+            const cost = parseFloat(document.getElementById('repoCost').value);
+            
+            if (!cost) {
+                alert('Please enter a cost');
+                return;
+            }
+            
+            // Check if entry exists and update, or add new
+            const existing = repositioningCosts.findIndex(r => r.container === container && r.region === region);
+            if (existing >= 0) {
+                repositioningCosts[existing].cost = cost;
+                alert('Updated existing entry');
+            } else {
+                repositioningCosts.push({ container, region, cost });
+                alert('Added new repositioning cost');
+            }
+            
+            refreshRepoTable();
+            document.getElementById('repoCost').value = '';
+        }
+
+        function editRepo(index) {
+            const repo = repositioningCosts[index];
+            document.getElementById('repoContainer').value = repo.container;
+            document.getElementById('repoRegion').value = repo.region;
+            document.getElementById('repoCost').value = repo.cost;
+        }
+
+        function deleteRepo(index) {
+            if (confirm('Delete this repositioning cost?')) {
+                repositioningCosts.splice(index, 1);
+                refreshRepoTable();
+                alert('Repositioning cost deleted');
+            }
+        }
+
+        function refreshRepoTable() {
+            const tbody = document.getElementById('repoTable');
+            tbody.innerHTML = repositioningCosts.map((repo, idx) => `
+                <tr>
+                    <td><strong>${repo.container}</strong></td>
+                    <td>${repo.region}</td>
+                    <td><span class="badge" style="background: var(--lc-accent)">€${repo.cost.toLocaleString()}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="editRepo(${idx})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteRepo(${idx})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleRepoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                alert('CSV upload functionality - In production, this would parse the CSV and update repositioning costs.\n\nExpected format:\ncontainer_type,destination_region,cost\nRKN,Americas,500\nRAP,APAC,2000');
+            }
+        }
+
+        // Admin Functions - Pricing Upload
+        function handlePricingUpload(event) {
+            const file = event.target.files[0];
+            const supplier = document.getElementById('uploadSupplier').value;
+            const type = document.getElementById('uploadType').value;
+            
+            if (!supplier) {
+                alert('Please select a supplier first');
+                return;
+            }
+            
+            if (file) {
+                setTimeout(() => {
+                    document.getElementById('uploadResult').style.display = 'block';
+                    document.getElementById('uploadResultText').textContent = 
+                        `Successfully imported ${Math.floor(Math.random() * 100) + 50} pricing entries from ${file.name} for ${supplier}`;
+                }, 1000);
+            }
+        }
+
+        // Quote System
+        document.getElementById('quoteForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const origin = document.getElementById('origin').value;
+            const destination = document.getElementById('destination').value;
+            const containerType = document.getElementById('container_type').value;
+            const duration = parseInt(document.getElementById('lease_duration').value);
+            const shipper = document.getElementById('pharma_shipper').value;
+            
+            document.getElementById('resultsSection').style.display = 'none';
+            document.getElementById('loadingIndicator').style.display = 'block';
+            
+            setTimeout(() => {
+                calculateQuotes(origin, destination, containerType, duration, shipper);
+            }, 1500);
+        });
+
+        function getRegion(airportCode) {
+            const emea = ['AMS', 'FRA', 'CDG', 'LHR', 'BRU', 'ZRH', 'VIE', 'MAD'];
+            const americas = ['JFK', 'ORD', 'LAX', 'MIA', 'BOS', 'YYZ'];
+            const apac = ['SIN', 'HKG', 'ICN', 'NRT', 'PVG', 'SYD'];
+            
+            if (emea.includes(airportCode)) return 'EMEA';
+            if (americas.includes(airportCode)) return 'Americas';
+            if (apac.includes(airportCode)) return 'APAC';
+            return 'Unknown';
+        }
+
+        function getRepositioningCost(containerType, originRegion, destinationRegion, leaseType) {
+            // Only apply to ROUNDTRIP leases
+            if (leaseType !== 'ROUNDTRIP') {
+                return 0;
+            }
+
+            // Only apply if cross-region
+            if (originRegion === destinationRegion) {
+                return 0;
+            }
+
+            // Determine container category
+            const containerCategory = containerType.includes('RKN') ? 'RKN' : 'RAP';
+            
+            // Find matching repositioning cost
+            const repo = repositioningCosts.find(r => 
+                r.container === containerCategory && r.region === destinationRegion
+            );
+            
+            return repo ? repo.cost : 0;
+        }
+
+        function calculateQuotes(origin, destination, containerType, duration, shipper) {
+            const quotes = [];
+            const containerData = mockPricingData[containerType];
+            
+            if (!containerData) {
+                alert('Container type not found');
+                document.getElementById('loadingIndicator').style.display = 'none';
+                return;
+            }
+
+            const originRegion = getRegion(origin);
+            const destRegion = getRegion(destination);
+            const sameRegion = originRegion === destRegion;
+
+            for (const [supplier, leaseTypes] of Object.entries(containerData)) {
+                for (const [leaseType, pricing] of Object.entries(leaseTypes)) {
+                    // Apply business rules for additional days (for internal pricing calculation only)
+                    const additionalDays = leaseType === 'NETWORK' ? businessRules.networkDays : businessRules.roundtripDays;
+                    const adjustedDuration = duration + additionalDays;  // Used for pricing lookup
+                    
+                    const standardDuration = 14;
+                    const extraDays = Math.max(0, adjustedDuration - standardDuration);
+                    
+                    const baseCost = pricing.base;
+                    const extraDaysCost = extraDays * pricing.extraDay;
+                    
+                    // Network Balancing Fee (charged by supplier for Network leases)
+                    const networkBalancingFee = leaseType === 'NETWORK' && pricing.balancingFee ? pricing.balancingFee : 0;
+                    
+                    // Repositioning Fee (charged by airline for RoundTrip leases across regions)
+                    const repositioningFee = getRepositioningCost(containerType, originRegion, destRegion, leaseType);
+                    
+                    const pickupFee = pricing.pickupFee;
+                    const deliveryFee = pricing.deliveryFee;
+                    
+                    const subtotal = baseCost + extraDaysCost + networkBalancingFee + repositioningFee + pickupFee + deliveryFee;
+                    
+                    // Apply markup from business rules
+                    const markup = subtotal * (businessRules.markupPercent / 100);
+                    const totalCost = subtotal + markup;
+                    
+                    quotes.push({
+                        supplier,
+                        leaseType,
+                        containerType,
+                        duration,  // Original user request (shown to customer)
+                        adjustedDuration,  // With buffer (used for pricing, only shown to admin)
+                        additionalDays,  // Buffer days added (only shown to admin)
+                        standardDuration,
+                        extraDays,
+                        baseCost,
+                        extraDaysCost,
+                        networkBalancingFee,
+                        repositioningFee,
+                        pickupFee,
+                        deliveryFee,
+                        subtotal,
+                        markup,
+                        totalCost,
+                        originRegion,
+                        destRegion
+                    });
+                }
+            }
+
+            quotes.sort((a, b) => a.totalCost - b.totalCost);
+            displayResults(quotes, origin, destination, shipper);
+        }
+
+        function displayResults(quotes, origin, destination, shipper) {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            
+            if (quotes.length === 0) {
+                alert('No quotes available');
+                return;
+            }
+
+            const best = quotes[0];
+
+            const bestQuoteHtml = `
+                <div class="row g-4">
+                    <div class="col-md-3 text-center">
+                        <div class="mb-2"><i class="fas fa-building fa-2x" style="color: var(--lc-success)"></i></div>
+                        <h6 class="text-muted mb-1">Supplier</h6>
+                        <h4 class="mb-0">${best.supplier}</h4>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-2"><i class="fas fa-route fa-2x" style="color: var(--lc-success)"></i></div>
+                        <h6 class="text-muted mb-1">Lease Type</h6>
+                        <h5 class="mb-0">${best.leaseType === 'NETWORK' ? 'Network (One-Way)' : 'RoundTrip'}</h5>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-2"><i class="fas fa-calendar fa-2x" style="color: var(--lc-success)"></i></div>
+                        <h6 class="text-muted mb-1">Lease Duration</h6>
+                        <h5 class="mb-0">${best.duration} days</h5>
+                        ${currentUserRole === 'admin' ? 
+                          `<small class="text-muted">(+${best.additionalDays} buffer = ${best.adjustedDuration} days for pricing)</small>` : ''}
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <div class="mb-2"><i class="fas fa-euro-sign fa-2x" style="color: var(--lc-success)"></i></div>
+                        <h6 class="text-muted mb-1">Total Cost</h6>
+                        <h2 class="mb-0" style="color: var(--lc-success)">€${best.totalCost.toFixed(2)}</h2>
+                    </div>
+                </div>
+                <div class="alert mt-4 mb-0" style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--lc-success); border-radius: 0.5rem;">
+                    <strong><i class="fas fa-info-circle"></i> Route:</strong> ${origin} (${best.originRegion}) → ${destination} (${best.destRegion})
+                    ${shipper ? `<br><strong>For:</strong> ${shipper}` : ''}
+                    ${best.networkBalancingFee > 0 ? `<br><strong><i class="fas fa-balance-scale"></i> Network Balancing Fee:</strong> €${best.networkBalancingFee.toFixed(2)} (Supplier charge for drop-off)` : ''}
+                    ${best.repositioningFee > 0 ? `<br><strong><i class="fas fa-exchange-alt"></i> Repositioning Fee:</strong> €${best.repositioningFee.toFixed(2)} (Airline charge for empty return)` : ''}
+                </div>
+            `;
+            document.getElementById('bestQuoteCard').innerHTML = bestQuoteHtml;
+
+            let tableHtml = '';
+            quotes.forEach((quote, index) => {
+                const logisticsFees = quote.pickupFee + quote.deliveryFee;
+                const rowClass = index === 0 ? 'table-success fw-bold' : '';
+                const rankBadge = index === 0 ? 
+                    '<span class="badge bg-success"><i class="fas fa-trophy"></i> Best</span>' :
+                    `<span class="badge" style="background: var(--lc-secondary)">#${index + 1}</span>`;
+                
+                // Show original requested days to user, adjusted days to admin
+                const daysDisplay = currentUserRole === 'admin' ? 
+                    `${quote.duration} days<br><small class="text-muted">(+${quote.additionalDays} = ${quote.adjustedDuration})</small>` :
+                    `${quote.duration} days`;
+                
+                tableHtml += `
+                    <tr class="${rowClass}">
+                        <td>${rankBadge}</td>
+                        <td><strong>${quote.supplier}</strong></td>
+                        <td>${quote.leaseType === 'NETWORK' ? '<span class="badge" style="background: var(--lc-accent)">Network</span>' : '<span class="badge" style="background: var(--lc-primary)">RoundTrip</span>'}</td>
+                        <td>${daysDisplay}</td>
+                        <td>€${(quote.baseCost + quote.extraDaysCost).toFixed(2)}</td>
+                        <td>${quote.networkBalancingFee > 0 ? 
+                            `<span style="color: var(--lc-secondary)"><strong>€${quote.networkBalancingFee.toFixed(2)}</strong></span>` : 
+                            '<span class="text-muted">-</span>'}</td>
+                        <td>${quote.repositioningFee > 0 ? 
+                            `<span style="color: var(--lc-accent)"><strong>€${quote.repositioningFee.toFixed(2)}</strong></span>` : 
+                            '<span class="text-muted">-</span>'}</td>
+                        <td>€${logisticsFees.toFixed(2)}</td>
+                        <td><strong style="color: var(--lc-success)">€${quote.totalCost.toFixed(2)}</strong></td>
+                    </tr>
+                `;
+            });
+            document.getElementById('quotesTableBody').innerHTML = tableHtml;
+
+            const breakdownHtml = `
+                ${currentUserRole === 'admin' ? `
+                <div class="alert alert-info mb-3">
+                    <small>
+                        <strong><i class="fas fa-info-circle"></i> Admin Note:</strong> 
+                        User requested ${best.duration} days. Business rule added +${best.additionalDays} days buffer. 
+                        Pricing calculated for ${best.adjustedDuration} days total.
+                    </small>
+                </div>
+                ` : ''}
+                <div class="cost-row">
+                    <span><i class="fas fa-tag"></i> Base Lease Rate${currentUserRole === 'admin' ? ` (${best.adjustedDuration} days with buffer)` : ` (${best.duration} days)`}</span>
+                    <strong>€${best.baseCost.toFixed(2)}</strong>
+                </div>
+                ${best.extraDays > 0 ? `
+                <div class="cost-row">
+                    <span><i class="fas fa-plus"></i> Extra Days (${best.extraDays} days × €${(best.extraDaysCost / best.extraDays).toFixed(2)})</span>
+                    <strong>€${best.extraDaysCost.toFixed(2)}</strong>
+                </div>
+                ` : ''}
+                ${best.networkBalancingFee > 0 ? `
+                <div class="cost-row" style="background: rgba(14, 165, 233, 0.05); border-left: 3px solid var(--lc-secondary)">
+                    <span>
+                        <i class="fas fa-balance-scale"></i> Network Balancing Fee
+                        <br><small class="text-muted">Supplier charge for drop-off at ${destination}</small>
+                    </span>
+                    <strong style="color: var(--lc-secondary)">€${best.networkBalancingFee.toFixed(2)}</strong>
+                </div>
+                ` : ''}
+                ${best.repositioningFee > 0 ? `
+                <div class="cost-row repositioning">
+                    <span>
+                        <i class="fas fa-exchange-alt"></i> Repositioning Fee
+                        <br><small class="text-muted">Airline charge: Empty return from ${best.destRegion} to ${best.originRegion}</small>
+                    </span>
+                    <strong style="color: var(--lc-accent)">€${best.repositioningFee.toFixed(2)}</strong>
+                </div>
+                ` : ''}
+                <div class="cost-row">
+                    <span><i class="fas fa-truck-loading"></i> Container Pickup Fee</span>
+                    <strong>€${best.pickupFee.toFixed(2)}</strong>
+                </div>
+                <div class="cost-row">
+                    <span><i class="fas fa-truck"></i> Container Delivery Fee</span>
+                    <strong>€${best.deliveryFee.toFixed(2)}</strong>
+                </div>
+                ${currentUserRole === 'admin' ? `
+                <div class="cost-row bg-light">
+                    <span><strong>Subtotal</strong></span>
+                    <strong>€${best.subtotal.toFixed(2)}</strong>
+                </div>
+                <div class="cost-row">
+                    <span><i class="fas fa-percent"></i> Markup (${businessRules.markupPercent}%)</span>
+                    <strong>€${best.markup.toFixed(2)}</strong>
+                </div>
+                ` : ''}
+                <div class="cost-row total">
+                    <span><i class="fas fa-check-circle"></i> TOTAL COST${currentUserRole === 'user' ? ` FOR ${best.duration} DAYS` : ''}</span>
+                    <span style="color: var(--lc-success)">€${best.totalCost.toFixed(2)}</span>
+                </div>
+                ${currentUserRole === 'admin' ? `
+                <div class="admin-section mt-3">
+                    <h6><i class="fas fa-code"></i> Admin View - Applied Business Rules & Fees</h6>
+                    <small>
+                        <strong>User Requested:</strong> ${best.duration} days<br>
+                        <strong>Buffer Added:</strong> +${best.additionalDays} days (${best.leaseType})<br>
+                        <strong>Pricing Basis:</strong> ${best.adjustedDuration} days total<br>
+                        ${best.networkBalancingFee > 0 ? `<strong>Network Balancing:</strong> €${best.networkBalancingFee} (Supplier fee for ${best.leaseType})<br>` : ''}
+                        ${best.repositioningFee > 0 ? `<strong>Repositioning:</strong> €${best.repositioningFee} (Airline fee: ${best.containerType.includes('RKN') ? 'RKN' : 'RAP'} return from ${best.destRegion})<br>` : ''}
+                        <strong>Markup:</strong> ${businessRules.markupPercent}% applied<br>
+                        <strong>Customer Sees:</strong> ${best.duration} days for €${best.totalCost.toFixed(2)}
+                    </small>
+                </div>
+                ` : ''}
+                <div class="alert alert-info mt-3 mb-0">
+                    <small>
+                        <strong><i class="fas fa-info-circle"></i> Fee Explanation:</strong><br>
+                        ${best.leaseType === 'NETWORK' ? 
+                            '<strong>Network Balancing Fee:</strong> Charged by supplier to cover costs for container drop-off at destination (one-way lease)' : 
+                            '<strong>Repositioning Fee:</strong> Charged by airline to return empty container to origin region (cross-regional RoundTrip)'}
+                    </small>
+                </div>
+            `;
+            document.getElementById('costBreakdown').innerHTML = breakdownHtml;
+
+            document.getElementById('resultsSection').style.display = 'block';
+            document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Drag and drop for file uploads
+        ['pricingUploadArea', 'repoUploadArea'].forEach(areaId => {
+            const area = document.getElementById(areaId);
+            if (area) {
+                ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                    area.addEventListener(eventName, preventDefaults, false);
+                });
+
+                ['dragenter', 'dragover'].forEach(eventName => {
+                    area.addEventListener(eventName, () => area.classList.add('dragover'), false);
+                });
+
+                ['dragleave', 'drop'].forEach(eventName => {
+                    area.addEventListener(eventName, () => area.classList.remove('dragover'), false);
+                });
+            }
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    </script>
+</body>
+</html>
